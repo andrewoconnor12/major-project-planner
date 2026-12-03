@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Major Project Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for Year 11-12 Industrial Technology Timber students and their teacher
+   IDEA the workshop job card: a production schedule pinned above the bench
+   PICTURE the Gantt chart itself, phases in navy, maroon and sky blue, maroon today line
+   COLOUR navy header band, pale sky ground, navy, maroon, sky blue
+   TYPE Barlow Condensed for headings and figures, Barlow for text
+   LAYOUT title band with live figures, then tabs, then the chart full width; phone stacks and the chart scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#eef4fa,#0b1322);--panel:light-dark(#ffffff,#14203a);--ink:light-dark(#121a2c,#eaf1fa);--muted:light-dark(#55627a,#a9b8cf);--line:light-dark(#cfdcea,#2a3a58);--band:#14213d;--bandink:#f2f7fc;--blue:light-dark(#1b2f5c,#9db6e8);--wood:light-dark(#7a1f2b,#e8909b);--plum:light-dark(#2b8fd0,#7cc6ee);--yel:#8ed1f5;--warn:light-dark(#8c1c2c,#ff9aa8);--ok:light-dark(#1b6fa8,#7cc6ee)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:28px;margin-bottom:6px}
+h3{font-size:21px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+a{color:var(--blue)}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:var(--band);color:var(--bandink)}
+.top a{color:#9fd8f7}
+.top .sub{color:#b9cbe4;margin-top:8px}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;max-width:1240px;margin:auto}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#2c4170;border:2px solid #2c4170;border-radius:6px;overflow:hidden}
+.figs div{background:#0e1830;padding:12px 14px}
+.fig-n{font-size:clamp(30px,4vw,40px);display:block;color:#fff;white-space:nowrap}
+.figs small{color:#b9cbe4;font-size:14px}
+.figs .bad .fig-n{color:#ff9aa8}
+.status{margin-top:14px;padding:10px 14px;border-left:6px solid #8ed1f5;background:#0e1830;border-radius:0 6px 6px 0;max-width:none}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:auto;padding:6px max(4vw,16px)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:6px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--band);color:var(--bandink)}
+nav a:hover{background:color-mix(in srgb,var(--wood) 18%,transparent)}
+main{max-width:1240px;margin:auto}
+section[data-v]{display:none}
+section[data-v].on{display:block}
+.scroll,pre{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+button,.btn{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b1322)}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:76px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
+input[type=range]{accent-color:var(--wood);padding:0;border:0}
+label{display:block;font-weight:600;font-size:14px;color:var(--muted);margin-bottom:4px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
+.note{color:var(--muted);font-size:14px}
+/* Gantt */
+.gantt{--nw:250px;position:relative;min-width:760px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 0}
+.g-hd,.g-r{display:grid;grid-template-columns:var(--nw) minmax(0,1fr);align-items:center}
+.g-hd{height:30px;border-bottom:1px solid var(--line)}
+.g-hd .trk{position:relative;height:100%}
+.mo{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding-left:5px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;line-height:30px}
+.g-ph{padding:10px 12px 2px;font:700 17px "Barlow Condensed",sans-serif}
+.g-r{min-height:40px;cursor:pointer;border-radius:4px}
+.g-r:hover,.g-r.sel{background:color-mix(in srgb,var(--yel) 16%,transparent)}
+.g-n{padding:4px 12px;font-size:14px;line-height:1.25;display:flex;gap:6px;align-items:center}
+.g-n .flag{color:var(--warn);font-weight:700;white-space:nowrap;font-size:13px}
+.g-n .tick{color:var(--ok);font-weight:700}
+.trk{position:relative;height:40px}
+.trk{height:44px}
+.bar{position:absolute;top:6px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--c) 18%,var(--panel));border:1.5px solid var(--c)}
+.bar.late{outline:2px dashed var(--warn);outline-offset:2px}
+.act{position:absolute;top:23px;height:14px;border-radius:3px;background:var(--c)}
+.act.go{background:repeating-linear-gradient(135deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 45%,var(--panel)) 6px 10px)}
+.lock{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:4px 10px;border-radius:20px;background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue)}
+.lock.open{background:color-mix(in srgb,var(--yel) 30%,transparent);color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin:0 0 14px}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px}
+.steps b{font-family:"Barlow Condensed",sans-serif;font-size:20px;display:block}
+.ov{position:fixed;inset:0;background:rgba(20,15,10,.8);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.ov img{max-width:100%;max-height:78vh;background:#fff;border-radius:4px}
+.ov p{color:#fff;text-align:center}
+.ms{position:absolute;top:11px;width:18px;height:18px;margin-left:-9px;background:var(--yel);border:2px solid var(--blue);transform:rotate(45deg)}
+.today{position:absolute;top:0;bottom:0;width:3px;background:var(--warn);left:calc(var(--nw) + (100% - var(--nw)) * var(--p));pointer-events:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 40%,transparent)}
+.today span{position:absolute;bottom:-2px;left:6px;background:var(--warn);color:light-dark(#fff,#14213d);font:700 13px Barlow;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted)}
+.legend b{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+/* tables */
+table{border-collapse:collapse;width:100%;background:var(--panel)}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input,td select,td textarea{min-height:40px;padding:6px 8px}
+.meter{height:16px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue)}
+.meter.over i{background:var(--warn)}
+.tip{font-size:14px;color:var(--muted);margin-top:3px}
+.rules li{margin-bottom:8px;max-width:75ch}
+.ai{border-left:6px solid var(--warn)}
+@media(max-width:820px){.head,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-size:13px;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+ <div class="head">
+  <div>
+   <h1 id="ttl">Major Project Planner</h1>
+   <p class="sub" id="who">Industrial Technology: Timber Products and Furniture Technologies</p>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+ <p class="status" id="status" style="max-width:1240px;margin-inline:auto"></p>
+</header>
+<nav><div class="scroll">
+ <a href="#plan">Time plan</a><a href="#folio">Folio</a><a href="#diary">Diary</a><a href="#costs">Finance</a><a href="#checks">Teacher checks</a><a href="#safety">Safety</a><a href="#setup">Setup</a><a href="#rules">The rules</a>
+</div></nav>
+<main>
+
+<section data-v="plan" class="band">
+ <div class="steps">
+  <div><b>1 · Plan</b>Set planned start and finish dates for every task. Tap a row to edit it.</div>
+  <div><b>2 · Lock</b>When your teacher approves the plan, lock it. Planned dates are then fixed for your evaluation.</div>
+  <div><b>3 · Record actual</b>As you work, enter the date you actually started and finished each task.</div>
+  <div><b>4 · Download</b>Save the chart as an image and the table as a spreadsheet to put in your folio.</div>
+ </div>
+ <div class="row" style="justify-content:space-between">
+  <div class="legend"><span><b style="background:color-mix(in srgb,var(--blue) 18%,var(--panel));border:1.5px solid var(--blue)"></b>Planned</span><span><b style="background:var(--blue)"></b>Actual</span><span><b style="background:repeating-linear-gradient(135deg,var(--blue) 0 4px,color-mix(in srgb,var(--blue) 45%,var(--panel)) 4px 7px)"></b>In progress</span><span><b style="background:var(--yel);transform:rotate(45deg)"></b>Checkpoint</span><span>Colours: <span style="color:var(--blue)">planning</span>, <span style="color:var(--wood)">production</span>, <span style="color:var(--plum)">folio</span></span><span style="color:var(--warn)">Dashed = behind</span></div>
+ </div>
+ <div class="row"><span class="lock" id="lockTag"></span><button id="lockBtn"></button><button id="add">Add task</button><button id="undo">Undo</button></div>
+ <div class="scroll"><div class="gantt" id="gantt"></div></div>
+ <div class="row" style="margin-top:12px"><button class="pri" id="dlPng">Download chart (PNG)</button><button id="dlCsv">Download table (CSV)</button><button id="cpPlan">Copy table</button><span class="note" id="dlMsg"></span></div>
+ <p class="note">The chart image shows planned and actual bars for every task with planned and actual days, ready to insert into Word or your folio. The CSV opens in Excel.</p>
+ <div class="card" id="ed" hidden></div>
+</section>
+
+<section data-v="folio" class="band">
+ <h2>Folio checklist and page budget</h2>
+ <p id="folioIntro"></p>
+ <div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between;margin:0"><strong id="pgTot"></strong><span class="note" id="pgLim"></span></div><div class="meter" id="pgM"><i></i></div></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Done</th><th>Section</th><th class="n">Pages</th><th>What markers look for</th></tr></thead><tbody id="folioT"></tbody></table></div>
+ <h3>Folio tips from the NESA advice</h3>
+ <ul class="rules" id="folioTips"></ul>
+</section>
+
+<section data-v="diary" class="band">
+ <h2>Production diary</h2>
+ <p>Write a short entry every practical lesson. It is your evidence that the work is yours, and it becomes the production record and ongoing evaluation in your folio.</p>
+ <div class="card"><div class="f">
+  <div><label for="dDate">Date</label><input type="date" id="dDate"></div>
+  <div><label for="dHrs">Time spent (hours)</label><input type="number" id="dHrs" min="0" step="0.25" value="1.5"></div>
+ </div>
+ <div class="f" style="margin-top:12px">
+  <div><label for="dDid">What I did</label><textarea id="dDid" placeholder="e.g. Cut the four mortises on the legs using the hollow chisel mortiser"></textarea></div>
+  <div><label for="dProb">Problems and how I solved them</label><textarea id="dProb" placeholder="e.g. Tear-out on the end grain; added a backing board"></textarea></div>
+  <div><label for="dDec">Decisions or changes to my plan</label><textarea id="dDec" placeholder="e.g. Changed from biscuits to dominos for the top"></textarea></div>
+ </div>
+ <div class="row"><label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--ink)"><input type="checkbox" id="dPhoto"> Photo taken for folio</label><button class="pri" id="dAdd">Add entry</button></div></div>
+ <div class="row" style="justify-content:space-between"><strong id="dSum"></strong><button id="cpDiary">Copy diary</button></div>
+ <div id="dList"></div>
+</section>
+
+<section data-v="costs" class="band">
+ <h2>Finance plan</h2>
+ <p>List every material and service with your estimate first. Fill in the actual cost when you buy it. Markers want to see projected costs and an analysis of what you actually spent.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th class="n">Qty</th><th>Unit</th><th class="n">Est. $/unit</th><th class="n">Est. total</th><th class="n">Actual total</th><th></th></tr></thead><tbody id="cT"></tbody><tfoot id="cF"></tfoot></table></div>
+ <div class="row"><button id="cAdd">Add item</button><button id="cpCost">Copy finance plan</button></div>
+ <p class="note" id="cNote"></p>
+</section>
+
+<section data-v="checks" class="band">
+ <h2>Teacher checkpoints</h2>
+ <p>Your teacher must observe and record your progress the whole way through. Bring this page and your diary to each meeting. Your teacher fills in the comment and initials.</p>
+ <div class="card"><div class="f">
+  <div><label for="kDate">Date</label><input type="date" id="kDate"></div>
+  <div><label for="kStage">Stage</label><select id="kStage"><option>Statement of intent approved</option><option>Design &amp; planning</option><option>Production progress</option><option>Near completion</option><option>Folio draft</option><option>Final sign-off</option></select></div>
+  <div><label for="kTch">Teacher initials</label><input id="kTch" maxlength="6"></div>
+ </div>
+ <div class="f" style="margin-top:12px"><div><label for="kShow">What I showed</label><textarea id="kShow"></textarea></div><div><label for="kCom">Teacher comment and next steps</label><textarea id="kCom"></textarea></div></div>
+ <div class="row"><button class="pri" id="kAdd">Record checkpoint</button></div></div>
+ <div id="kList"></div>
+ <h3>Outside help, outsourcing and AI use</h3>
+ <p>Anything someone else did, any part made outside school, and any AI tool you used must be written down here and acknowledged in your folio and on the coversheet. Unacknowledged help, including generative AI, means the teacher cannot certify your project.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Who or what helped</th><th>What they did</th><th></th></tr></thead><tbody id="hT"></tbody></table></div>
+ <div class="row"><button id="hAdd">Add help record</button></div>
+</section>
+
+<section data-v="safety" class="band">
+ <h2>Risk assessments</h2>
+ <p>One row for every machine, tool and substance you will use. Your folio needs evidence of safe working practices, so keep this updated as your processes change.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Machine or process</th><th>Hazards</th><th>Controls and PPE</th><th>Safety test passed</th><th></th></tr></thead><tbody id="rT"></tbody></table></div>
+ <div class="row"><button id="rAdd">Add row</button></div>
+</section>
+
+<section data-v="setup" class="band">
+ <h2>Project setup</h2>
+ <div class="card"><div class="f">
+  <div><label for="sName">Student name</label><input id="sName"></div>
+  <div><label for="sProj">Project</label><input id="sProj"></div>
+  <div><label for="sStart">Start date</label><input type="date" id="sStart"></div>
+  <div><label for="sDue">School hand-in date</label><input type="date" id="sDue"></div>
+  <div><label for="sSyl">Syllabus</label><select id="sSyl"><option value="2013">Stage 6 Syllabus (2013): HSC 2027 and 2028</option><option value="2026">Industrial Technology 11–12 (2026): HSC 2029 on</option></select></div>
+ </div>
+ <p class="tip">Use the hand-in date your school gives you. NESA sets the final collection date each year in its Timetable of Actions.</p>
+ <div class="row"><button class="pri" id="sSave">Save setup</button><button class="danger" id="sRebuild">Rebuild time plan from these dates</button></div>
+ <p class="note" id="sMsg"></p></div>
+ <h3>Back up or move your plan</h3>
+ <p>Your plan is saved in this browser only. Copy the backup code and keep it in OneDrive or email it to yourself. Paste it below on another device to restore.</p>
+ <div class="row"><button id="bCopy">Copy backup code</button></div>
+ <textarea id="bIn" placeholder="Paste a backup code here"></textarea>
+ <div class="row"><button id="bLoad">Restore from code</button><button class="danger" id="bClear">Start blank</button></div>
+ <p class="note" id="bMsg"></p>
+</section>
+
+<section data-v="rules" class="band">
+ <h2>What NESA and the Department require</h2>
+ <div class="grid2">
+  <div>
+   <h3>Your project</h3>
+   <ul class="rules" id="rulesSyl"></ul>
+   <h3>Supervision and honesty</h3>
+   <ul class="rules">
+    <li>Most of the project must be made at school, under your teacher's supervision, from the start of the HSC course.</li>
+    <li>Your teacher must observe and keep a written record of your progress throughout. That is what the Teacher checkpoints page supports.</li>
+    <li>You sign a Student Declaration Form saying the work is your own. Your teacher and principal then certify it.</li>
+    <li>You get no marks for work done by others. You can still earn credit for how well you justify outsourcing a minor part.</li>
+    <li>Work cannot be submitted if it was already submitted for another task or HSC exam.</li>
+   </ul>
+  </div>
+  <div>
+   <div class="card ai"><h3 style="margin-top:0">Generative AI</h3><p>Since September 2026 the ACE rules say a teacher cannot certify work that includes unacknowledged assistance, and they name generative AI as an example. If you use any AI tool for research, writing or images, record it on the Teacher checkpoints page and acknowledge it in your folio.</p></div>
+   <h3>Safety</h3>
+   <ul class="rules">
+    <li>Your project must meet the syllabus health and safety requirements and your school's rules. NESA can refuse to mark work it judges dangerous.</li>
+    <li>Electrical work over 32 volts, loaded welded structures and vehicles or trailers need certification by an accredited person.</li>
+    <li>Replica or real weapons, including knives, are not allowed.</li>
+   </ul>
+   <h3>Official sources</h3>
+   <ul class="rules">
+    <li><a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/tas/industrial-technology-stage-6-2013/assessment-and-reporting">NESA: Industrial Technology (2013) assessment and major project</a></li>
+    <li><a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/tas/industrial-technology-stage-6-2013/project-advice">NESA: Advice for the Industrial Technology major project</a></li>
+    <li><a href="https://curriculum.nsw.edu.au/learning-areas/tas/industrial-technology-11-12-2026/assessment/practical-examination-requirements-and-advice">NESA: Industrial Technology 11–12 (2026) practical exam requirements</a></li>
+    <li><a href="https://curriculum.nsw.edu.au/ace-rules/ace2/hsc-practicals">ACE Rules 2.5: developing and certifying HSC projects</a></li>
+    <li><a href="https://education.nsw.gov.au/teaching-and-learning/curriculum/leading-secondary-teaching-and-learning/stage-6-hsc-monitoring-advice">Department of Education: HSC monitoring advice</a></li>
+   </ul>
+  </div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const KEY='itmp-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const now=new Date();const TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const DAY=864e5;
+const dd=(a,b)=>Math.round((pd(b)-pd(a))/DAY);
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return fd(d)};
+const nice=s=>s?pd(s).toLocaleDateString('en-AU',{day:'numeric',month:'short'}):'';
+const money=n=>'$'+(Number(n)||0).toFixed(2);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const PH={Planning:'var(--blue)',Production:'var(--wood)',Folio:'var(--plum)',Milestone:'var(--yel)'};
+const PHN={Planning:'Design and planning',Production:'Production',Folio:'Folio and evaluation',Milestone:'Checkpoints'};
+const TPL=[['Planning','Statement of intent and design brief',0,.05],['Planning','Research: existing products, timbers, joints, finishes',.02,.13],['Planning','Idea generation and sketching',.08,.17],['Planning','Design development, modelling and testing',.14,.25],['Planning','Working drawings and cutting list',.2,.28],['Planning','Select and justify materials, processes, tools',.22,.3],['Planning','Time plan and finance plan',.24,.3],['Planning','Risk assessments for each machine',.26,.31],['Production','Order timber and hardware, dress stock to size',.3,.38],['Production','Mark out and cut joints',.36,.55],['Production','Shaping, routing and machining',.5,.65],['Production','Dry fit, adjust and glue-up',.62,.72],['Production','Fit hardware, doors and drawers',.7,.8],['Production','Sand and apply finish',.78,.9],['Folio','Production record: photos and notes each lesson',.3,.92],['Folio','Ongoing evaluation against statement of intent',.05,.95],['Folio','Final evaluation',.9,.97],['Folio','Edit folio, check page limit and coversheet',.93,1],['Milestone','Checkpoint: design and planning',.31,.31],['Milestone','Checkpoint: production progress',.6,.6],['Milestone','Checkpoint: near completion',.85,.85],['Milestone','Hand-in',1,1]];
+const build=(st,du)=>{const n=dd(st,du);return TPL.map(([ph,name,a,b])=>({id:uid(),ph,name,s:addD(st,Math.round(a*n)),e:addD(st,Math.max(Math.round(a*n),Math.round(b*n)-1)),pct:0,act:'',note:''}))};
+const FOLIO={
+ '2013':{lim:80,a3:40,secs:[['soi','Statement of intent',2,'Clear goals, intended user and the criteria you will judge success by'],['res','Research',10,'Findings linked to decisions, not printed web pages; consistent referencing and bibliography'],['ide','Sketching and idea generation',8,'A range of ideas, annotated, leading to a chosen design'],['dev','Design development, modelling, testing',8,'Prototypes, models and tests with the action you took as a result'],['drw','Working drawings and cutting list',6,'Only the drawings that best communicate the project; reduce large ones to scale'],['mat','Materials, processes and resources',8,'Selection and justification of timbers, joints, fittings, finishes and equipment'],['tim','Time plan',4,'Projected production order with estimated and evaluated time'],['fin','Finance plan',3,'Projected costs and analysis of actual costs'],['rec','Project management record',14,'How the project was produced, with dated photos at least 80 × 50 mm'],['whs','WHS and safe working practices',5,'Risk assessments and evidence of safe practice'],['evl','Ongoing and final evaluation',8,'Evaluate against your statement of intent, research and planning throughout'],['frt','Title page, index, bibliography',3,'All of these count toward the page limit']],
+  intro:'Under the 2013 syllabus the folio is part of the 60-mark major project and is marked holistically with the product. The page limit is 80 single-sided A4 pages or 40 A3 pages, counting everything including the title page, index and bibliography. Multimedia must not exceed six minutes in total.',
+  tips:['Use a clear font equivalent to 12-point Times New Roman everywhere, including tables and charts. Smaller text can cost marks.','For surveys, include one blank copy and your analysis, not every completed sheet.','Prototypes, models and test pieces do not count toward the page limit if they have a stated purpose and show what you changed as a result.','Your diary does not go in the folio. Keep it for authenticity checks and put the relevant progress into the folio.','An electronic folio needs an identical paper backup.','Once the folio shows the criteria are met, extra pages earn no more marks.']},
+ '2026':{lim:60,a3:30,secs:[['soi','Statement of intent',3,'Project goals, target audience, direction and proposed production methods'],['sel','Selection and justification',14,'Materials, components, processes and technologies justified by testing, feedback and constraints'],['ong','Evaluation and ongoing planning',18,'Evidence of planning, production decisions and modifications'],['key','Key production decisions',10,'Justify decisions on timing, finances and any outsourcing'],['fev','Final evaluation',8,'Quality and choices judged against end-user needs, industry practice and material performance'],['frt','NESA coversheet, title and index',3,'Coversheet is required; all evidence counts toward the limit']],
+  intro:'Under the new syllabus the folio is a separate 20 marks and the product is 60 marks. The limit is 60 single-sided A4 pages or 30 A3 pages. Appendices are not permitted and all evidence must be labelled and built into the folio.',
+  tips:['Use Arial or Times New Roman at 12 point.','Annotations, diagrams, graphs, sketches, photos of work samples, tables and charts all count as evidence.','An optional video of up to 3 minutes can show functionality, testing or processes that photos cannot.','Hyperlinks in an electronic folio must be single-layer and only explain a technology used.','Keep an identical paper copy in case the device fails on marking day.']}};
+const SAMPLE=()=>{const st='2026-10-19',du='2027-08-13';const t=build(st,du);const set=[100,70,45,10,0,0,0,0];set.forEach((p,i)=>t[i].pct=p);t[0].as='2026-10-19';t[0].act='2026-11-06';t[0].note='Took 4 extra days: rewrote target-user section after teacher feedback.';t[1].as='2026-10-26';t[2].as='2026-11-16';t[3].as='2026-12-01';t[15].as='2026-10-30';t[15].pct=10;return {sample:true,locked:true,name:'Sam Nguyen',proj:'Blackwood bedside table with drawer',start:st,due:du,syl:'2013',tasks:t,
+ pages:{},done:{'2013':{soi:true}},
+ diary:[{id:uid(),d:'2026-11-24',h:1.5,did:'Visited Bunnings and a timber yard to compare blackwood, Tasmanian oak and hoop pine. Recorded prices and grain photos.',prob:'Blackwood boards were wider than I need, so more waste.',dec:'Use blackwood for the top and front, hoop pine ply for the drawer box.',ph:true},{id:uid(),d:'2026-12-01',h:2,did:'Six thumbnail sketches of leg and rail layouts, two drawer pull options.',prob:'Tapered legs looked weak in sketch 3.',dec:'Keep square legs, taper inside faces only.',ph:true}],
+ costs:[{id:uid(),it:'Tasmanian blackwood 19 mm dressed',q:6,u:'lineal m',p:28,a:''},{id:uid(),it:'Hoop pine plywood 12 mm, 1200 × 600',q:1,u:'sheet',p:65,a:''},{id:uid(),it:'Drawer runners, 350 mm',q:1,u:'pair',p:22,a:''},{id:uid(),it:'Timber knob',q:1,u:'each',p:9,a:''},{id:uid(),it:'PVA wood glue, 250 ml',q:1,u:'bottle',p:14,a:14},{id:uid(),it:'Danish oil, 500 ml',q:1,u:'tin',p:32,a:''},{id:uid(),it:'Abrasive paper 120–240',q:1,u:'pack',p:15,a:''}],
+ checks:[{id:uid(),d:'2026-10-30',st:'Statement of intent approved',sh:'Statement of intent and first mood board',cm:'Clear brief. Narrow your research to three timbers and two drawer joints.',t:''}],
+ help:[{id:uid(),d:'2026-11-10',w:'Copilot (AI chatbot)',x:'Suggested a list of joints for a drawer front. I checked each one in the textbook and chose half-blind dovetails myself.'}],
+ risks:[{id:uid(),m:'Bandsaw',hz:'Contact with blade, blade breakage',c:'Guard 5 mm above work, push stick, safety glasses, no gloves',ok:true},{id:uid(),m:'Thicknesser',hz:'Kickback, noise, dust',c:'Minimum length 300 mm, ear muffs, dust extraction on',ok:false},{id:uid(),m:'Router, hand-held',hz:'Cutter contact, flying chips, noise',c:'Clamp work, unplug to change bits, safety glasses, ear muffs',ok:false},{id:uid(),m:'Drill press',hz:'Entanglement, spinning work',c:'Clamp work, tie back hair, remove chuck key',ok:true},{id:uid(),m:'Belt and disc sander',hz:'Abrasion, dust',c:'Use down-running side of disc, dust mask, extraction',ok:true},{id:uid(),m:'Chisels and hand saws',hz:'Cuts',c:'Cut away from body, work held in vice or clamped',ok:true},{id:uid(),m:'Danish oil finish',hz:'Fumes; oily rags can self-ignite',c:'Ventilation, nitrile gloves, lay rags flat to dry outside or in a water-filled metal bin',ok:false}]}};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.tasks)S=SAMPLE();
+S.pages=S.pages||{};S.done=S.done||{};
+const hist=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
+const commit=()=>{S.sample=false;save();render()};
+let sel=null;
+
+const expected=t=>{const a=pd(t.s),b=pd(t.e);if(TODAY<a)return 0;if(TODAY>b)return 100;return Math.round(((TODAY-a)/DAY+1)/((b-a)/DAY+1)*100)};
+const actEnd=t=>t.act||(t.as?(pd(t.as)<=TODAY?fd(TODAY):t.as):'');
+const days=(a,b)=>a&&b?dd(a,b)+1:'';
+const isLate=t=>t.ph!=='Milestone'&&pd(t.s)<=TODAY&&t.pct<expected(t)-15;
+
+function figs(){
+ const work=S.tasks.filter(t=>t.ph!=='Milestone');
+ const prog=work.length?Math.round(work.reduce((a,t)=>a+t.pct,0)/work.length):0;
+ const exp=work.length?Math.round(work.reduce((a,t)=>a+expected(t),0)/work.length):0;
+ const late=work.filter(isLate);
+ const left=Math.max(0,dd(fd(TODAY),S.due));
+ const wk=Math.max(1,Math.ceil((dd(S.start,fd(TODAY))+1)/7)),wks=Math.ceil(dd(S.start,S.due)/7);
+ const est=S.costs.reduce((a,c)=>a+c.q*c.p,0);
+ $('figs').innerHTML=`<div><span class="fig-n">${left}</span><small>days left</small></div><div class="${prog<exp-10?'bad':''}"><span class="fig-n">${prog}%</span><small>done (plan ${exp}%)</small></div><div class="${late.length?'bad':''}"><span class="fig-n">${late.length}</span><small>tasks behind</small></div><div><span class="fig-n">${money(est).replace('.00','')}</span><small>estimated cost</small></div>`;
+ $('ttl').textContent=S.proj||'Major Project Planner';
+ $('who').textContent=(S.name?S.name+' · ':'')+'Industrial Technology Timber · week '+Math.min(wk,wks)+' of '+wks+' · hand-in '+pd(S.due).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+ const nxt=S.tasks.filter(t=>t.ph==='Milestone'&&pd(t.s)>=TODAY).sort((a,b)=>a.s<b.s?-1:1)[0];
+ let msg=late.length?`Behind plan: ${late.map(t=>t.name).slice(0,3).join('; ')}${late.length>3?' and '+(late.length-3)+' more':''}. Talk to your teacher about catching up.`:'On track. Keep writing a diary entry every practical lesson.';
+ if(nxt)msg+=` Next checkpoint: ${nxt.name.replace('Checkpoint: ','')} on ${nice(nxt.s)} (${dd(fd(TODAY),nxt.s)} days).`;
+ if(S.sample)msg='Sample project shown so you can see how it works. Go to Setup to enter your own project and dates. '+msg;
+ $('status').textContent=msg;
+}
+
+function gantt(){
+ const all=S.tasks.flatMap(t=>[t.s,t.e,t.as,t.act]).filter(Boolean).concat([S.start,S.due]).sort();
+ const r0=pd(all[0]),r1=pd(addD(all[all.length-1],4));const span=(r1-r0)/DAY;
+ const x=s=>((pd(s)-r0)/DAY)/span*100;
+ let mo='';const m=new Date(r0.getFullYear(),r0.getMonth()+1,1);
+ while(m<r1){mo+=`<span class="mo" style="left:${x(fd(m))}%">${m.toLocaleDateString('en-AU',{month:'short'})}${m.getMonth()===0?' '+m.getFullYear():''}</span>`;m.setMonth(m.getMonth()+1)}
+ let h=`<div class="g-hd"><div class="g-n" style="font-weight:600;color:var(--muted)">Task</div><div class="trk">${mo}</div></div>`;
+ for(const ph of ['Planning','Production','Folio','Milestone']){
+  const ts=S.tasks.filter(t=>t.ph===ph);if(!ts.length)continue;
+  h+=`<div class="g-ph" style="color:${PH[ph]==='var(--yel)'?'var(--ink)':PH[ph]}">${PHN[ph]}</div>`;
+  for(const t of ts){
+   const late=isLate(t);
+   let mark;
+   if(ph==='Milestone')mark=`<span class="ms" style="left:${x(t.s)+(.5/span*100)}%;top:13px"></span>`;
+   else{
+    mark=`<span class="bar${late?' late':''}" style="--c:${PH[ph]};left:${x(t.s)}%;width:${Math.max(.6,(dd(t.s,t.e)+1)/span*100)}%" title="Planned ${nice(t.s)} – ${nice(t.e)}"></span>`;
+    const ae=actEnd(t);
+    if(t.as&&ae)mark+=`<span class="act${t.act?'':' go'}" style="--c:${PH[ph]};left:${x(t.as)}%;width:${Math.max(.6,(dd(t.as,ae)+1)/span*100)}%" title="Actual ${nice(t.as)} – ${t.act?nice(t.act):'in progress'}"></span>`;
+   }
+   h+=`<div class="g-r${sel===t.id?' sel':''}" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.name)}"><div class="g-n">${t.pct===100?'<span class="tick">✓</span>':''}<span>${esc(t.name)}</span>${late?'<span class="flag">behind</span>':''}</div><div class="trk">${mark}</div></div>`;
+  }
+ }
+ const p=(TODAY-r0)/DAY/span;
+ if(p>=0&&p<=1)h+=`<div class="today" style="--p:${p}"><span>Today</span></div>`;
+ $('gantt').innerHTML=h;
+}
+
+function editor(){
+ const ed=$('ed');const t=S.tasks.find(t=>t.id===sel);
+ if(!t){ed.hidden=true;return}
+ const pl=S.locked&&!t.added;
+ ed.hidden=false;
+ ed.innerHTML=`<h3 style="margin-top:0">Edit task</h3><div class="f">
+ <div style="grid-column:1/-1"><label for="eN">Task</label><input id="eN" value="${esc(t.name)}"></div>
+ <div><label for="eP">Phase</label><select id="eP">${Object.keys(PH).map(k=>`<option value="${k}"${k===t.ph?' selected':''}>${PHN[k]}</option>`).join('')}</select></div>
+ <div><label for="eS">Planned start${pl?' (locked)':''}</label><input type="date" id="eS" value="${esc(t.s)}"${pl?' disabled':''}></div>
+ <div><label for="eE">Planned finish${pl?' (locked)':''}</label><input type="date" id="eE" value="${esc(t.e)}"${pl?' disabled':''}></div>
+ <div><label for="eAS">Actually started</label><input type="date" id="eAS" value="${esc(t.as||'')}"></div>
+ <div><label for="eA">Actually finished</label><input type="date" id="eA" value="${esc(t.act)}"></div></div>
+ <p class="note" style="margin-top:8px">Planned ${days(t.s,t.e)} days${t.as?` · actual ${days(t.as,actEnd(t))} days${t.act?'':' so far'}`:''}</p>
+ <div style="margin-top:12px"><label for="eR">Progress: <span id="eRv">${t.pct}</span>% <span class="note">(plan expects ${expected(t)}% by today)</span></label><input type="range" id="eR" min="0" max="100" step="5" value="${t.pct}"></div>
+ <div style="margin-top:8px"><label for="eT">Evaluation note for your time plan</label><textarea id="eT" placeholder="Why it took longer or shorter, and what you changed">${esc(t.note)}</textarea></div>
+ <div class="row"><button class="pri" id="eSave">Save</button><button id="eUp">Move up</button><button id="eDn">Move down</button><button class="danger" id="eDel">Delete</button><button id="eX">Close</button></div>`;
+ $('eR').oninput=e=>$('eRv').textContent=e.target.value;
+ $('eSave').onclick=()=>{snap();Object.assign(t,{name:$('eN').value.trim()||t.name,ph:$('eP').value,s:pl?t.s:($('eS').value||t.s),e:pl?t.e:($('eE').value||t.e),as:$('eAS').value,act:$('eA').value,pct:+$('eR').value,note:$('eT').value});if(t.e<t.s)t.e=t.s;if(t.act&&!t.as)t.as=t.act;if(t.as&&t.act&&t.act<t.as)t.act=t.as;if(t.as&&!t.pct)t.pct=5;if(t.act)t.pct=100;commit()};
+ const mv=d=>{snap();const i=S.tasks.indexOf(t),j=i+d;if(j<0||j>=S.tasks.length)return;[S.tasks[i],S.tasks[j]]=[S.tasks[j],S.tasks[i]];commit()};
+ $('eUp').onclick=()=>mv(-1);$('eDn').onclick=()=>mv(1);
+ $('eDel').onclick=()=>{snap();S.tasks=S.tasks.filter(x=>x!==t);sel=null;commit()};
+ $('eX').onclick=()=>{sel=null;render()};
+}
+
+function folio(){
+ const F=FOLIO[S.syl];S.pages[S.syl]=S.pages[S.syl]||{};S.done[S.syl]=S.done[S.syl]||{};
+ const pg=S.pages[S.syl],dn=S.done[S.syl];
+ $('folioIntro').textContent=F.intro;
+ $('folioT').innerHTML=F.secs.map(([k,n,def,tip])=>`<tr><td><input type="checkbox" data-fd="${k}" aria-label="${esc(n)} done"${dn[k]?' checked':''}></td><td><strong>${esc(n)}</strong></td><td class="n"><input type="number" min="0" data-fp="${k}" value="${pg[k]??def}" style="width:5.5em;text-align:right"></td><td class="tip" style="margin:0">${esc(tip)}</td></tr>`).join('');
+ const tot=F.secs.reduce((a,[k,,def])=>a+(+(pg[k]??def)||0),0);
+ $('pgTot').textContent=`${tot} of ${F.lim} A4 pages planned · ${F.secs.filter(([k])=>dn[k]).length} of ${F.secs.length} sections done`;
+ $('pgLim').textContent=`Limit: ${F.lim} A4 or ${F.a3} A3 single-sided (1 A3 = 2 A4)`;
+ $('pgM').className='meter'+(tot>F.lim?' over':'');$('pgM').firstElementChild.style.width=Math.min(100,tot/F.lim*100)+'%';
+ $('folioTips').innerHTML=F.tips.map(t=>`<li>${esc(t)}</li>`).join('');
+ $('rulesSyl').innerHTML=(S.syl==='2013'?['The major project is a product (one or more related items) plus a management folio, worth 60 of the 100 HSC marks.','Marking splits about 40 marks for production and 20 for design, management and communication, judged holistically.','Group projects are not allowed.','Keep the project modest: high marks often come from modest cost, minimal materials and sensible time.','Schools must not use the HSC marking criteria for school-based assessment. Progress is assessed through tasks like a design and planning presentation and a production report.']:['You specialise in timber (or metal) and submit a product in that area worth 60 marks.','The management and production folio is worth 20 marks and has five required parts.','A video of up to 3 minutes is optional.','First taught to Year 11 in 2028, with the first HSC exam in 2029.','Only a minor part may be outsourced, and it must be documented in the folio and on the NESA coversheet.']).map(t=>`<li>${esc(t)}</li>`).join('');
+}
+
+function diary(){
+ const L=[...S.diary].sort((a,b)=>a.d<b.d?1:-1);
+ const hrs=S.diary.reduce((a,x)=>a+(+x.h||0),0);
+ $('dSum').textContent=`${S.diary.length} entries · ${hrs} hours recorded · ${S.diary.filter(x=>x.ph).length} with photos`;
+ $('dList').innerHTML=L.length?L.map(x=>`<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;margin:0 0 6px"><strong>${esc(pd(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))} · ${esc(x.h)} h${x.ph?' · photo':''}</strong><button class="danger" data-dd="${esc(x.id)}">Delete</button></div><p><strong>Did:</strong> ${esc(x.did)}</p>${x.prob?`<p><strong>Problem:</strong> ${esc(x.prob)}</p>`:''}${x.dec?`<p><strong>Decision:</strong> ${esc(x.dec)}</p>`:''}</div>`).join(''):'<p class="note">No entries yet. Your first entry can be about choosing your project.</p>';
+}
+
+function costs(){
+ $('cT').innerHTML=S.costs.map(c=>`<tr><td><input data-c="${esc(c.id)}" data-k="it" value="${esc(c.it)}" aria-label="Item"></td><td class="n"><input type="number" min="0" step="0.5" data-c="${esc(c.id)}" data-k="q" value="${esc(c.q)}" style="width:5em;text-align:right" aria-label="Quantity"></td><td><input data-c="${esc(c.id)}" data-k="u" value="${esc(c.u)}" style="width:7em" aria-label="Unit"></td><td class="n"><input type="number" min="0" step="0.01" data-c="${esc(c.id)}" data-k="p" value="${esc(c.p)}" style="width:6em;text-align:right" aria-label="Estimated price per unit"></td><td class="n">${money(c.q*c.p)}</td><td class="n"><input type="number" min="0" step="0.01" data-c="${esc(c.id)}" data-k="a" value="${esc(c.a)}" placeholder="—" style="width:6em;text-align:right" aria-label="Actual total"></td><td><button class="danger" data-cd="${esc(c.id)}" aria-label="Remove">×</button></td></tr>`).join('');
+ const est=S.costs.reduce((a,c)=>a+c.q*c.p,0),bought=S.costs.filter(c=>c.a!==''&&c.a!=null),act=bought.reduce((a,c)=>a+ +c.a,0),estB=bought.reduce((a,c)=>a+c.q*c.p,0);
+ $('cF').innerHTML=`<tr><th colspan="4">Totals</th><th class="n">${money(est)}</th><th class="n">${money(act)}</th><th></th></tr>`;
+ $('cNote').textContent=bought.length?`${bought.length} of ${S.costs.length} items bought. Those items were estimated at ${money(estB)} and cost ${money(act)}, ${act>estB?money(act-estB)+' over':money(estB-act)+' under'} estimate.${S.sample?' Prices shown are sample figures; use real supplier quotes.':''}`:'Enter actual costs as you buy items to see how your estimate compares.';
+}
+
+function checks(){
+ const L=[...S.checks].sort((a,b)=>a.d<b.d?1:-1);
+ $('kList').innerHTML=L.map(k=>`<div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between;margin:0 0 6px"><strong>${esc(nice(k.d))} · ${esc(k.st)}</strong><span>${k.t?'Teacher: '+esc(k.t):'<span style="color:var(--warn)">Awaiting teacher initials</span>'} <button class="danger" data-kd="${esc(k.id)}" style="margin-left:8px">Delete</button></span></div>${k.sh?`<p><strong>Showed:</strong> ${esc(k.sh)}</p>`:''}${k.cm?`<p><strong>Teacher:</strong> ${esc(k.cm)}</p>`:''}</div>`).join('');
+ $('hT').innerHTML=S.help.map(x=>`<tr><td><input type="date" data-h="${esc(x.id)}" data-k="d" value="${esc(x.d)}" aria-label="Date"></td><td><input data-h="${esc(x.id)}" data-k="w" value="${esc(x.w)}" aria-label="Who or what"></td><td><textarea data-h="${esc(x.id)}" data-k="x" aria-label="What they did">${esc(x.x)}</textarea></td><td><button class="danger" data-hd="${esc(x.id)}" aria-label="Remove">×</button></td></tr>`).join('')||'<tr><td colspan="4" class="note">Nothing recorded yet.</td></tr>';
+ $('rT').innerHTML=S.risks.map(r=>`<tr><td><input data-r="${esc(r.id)}" data-k="m" value="${esc(r.m)}" aria-label="Machine"></td><td><textarea data-r="${esc(r.id)}" data-k="hz" aria-label="Hazards">${esc(r.hz)}</textarea></td><td><textarea data-r="${esc(r.id)}" data-k="c" aria-label="Controls">${esc(r.c)}</textarea></td><td><input type="checkbox" data-r="${esc(r.id)}" data-k="ok"${r.ok?' checked':''} aria-label="Safety test passed"></td><td><button class="danger" data-rd="${esc(r.id)}" aria-label="Remove">×</button></td></tr>`).join('');
+}
+
+function setup(){$('sName').value=S.name||'';$('sProj').value=S.proj||'';$('sStart').value=S.start;$('sDue').value=S.due;$('sSyl').value=S.syl}
+
+function lockUI(){$('lockTag').textContent=S.locked?'Plan locked':'Planning: dates editable';$('lockTag').className='lock'+(S.locked?'':' open');$('lockBtn').textContent=S.locked?'Unlock plan':'Lock plan (teacher approved)'}
+function render(){lockUI();figs();gantt();editor();folio();diary();costs();checks();setup()}
+
+function route(){const v=(location.hash||'#plan').slice(1);const ok=[...document.querySelectorAll('section[data-v]')].some(s=>s.dataset.v===v)?v:'plan';document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===ok));document.querySelectorAll('nav a').forEach(l=>{if(l.getAttribute('href')==='#'+ok)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+
+const copy=(txt,btn)=>{const o=btn.textContent;const done=m=>{btn.textContent=m;setTimeout(()=>btn.textContent=o,1800)};try{navigator.clipboard.writeText(txt).then(()=>done('Copied'),()=>done('Copy blocked'))}catch(e){done('Copy blocked')}};
+
+$('gantt').addEventListener('click',e=>{const r=e.target.closest('.g-r');if(!r)return;sel=r.dataset.id;gantt();editor();$('ed').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('gantt').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('g-r')){e.preventDefault();e.target.click()}});
+$('add').onclick=()=>{snap();const t={id:uid(),added:!!S.locked,ph:'Production',name:'New task',s:fd(TODAY),e:addD(fd(TODAY),6),pct:0,act:'',note:''};S.tasks.push(t);sel=t.id;commit()};
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());save();render()};
+$('cpPlan').onclick=e=>{copy(planRows().map(r=>r.map(c=>String(c).replace(/\s+/g,' ')).join('\t')).join('\n'),e.target)};
+
+document.addEventListener('change',e=>{const el=e.target;const d=el.dataset;
+ if(d.fd){snap();S.done[S.syl][d.fd]=el.checked;commit()}
+ else if(d.fp){snap();S.pages[S.syl][d.fp]=+el.value;commit()}
+ else if(d.c){snap();const c=S.costs.find(x=>x.id===d.c);if(c){c[d.k]=['q','p'].includes(d.k)?+el.value:d.k==='a'?(el.value===''?'':+el.value):el.value}commit()}
+ else if(d.h){const x=S.help.find(y=>y.id===d.h);if(x){snap();x[d.k]=el.value;S.sample=false;save()}}
+ else if(d.r){const x=S.risks.find(y=>y.id===d.r);if(x){snap();x[d.k]=d.k==='ok'?el.checked:el.value;S.sample=false;save()}}
+});
+document.addEventListener('click',e=>{const d=e.target.dataset;if(!d)return;
+ if(d.dd){snap();S.diary=S.diary.filter(x=>x.id!==d.dd);commit()}
+ else if(d.cd){snap();S.costs=S.costs.filter(x=>x.id!==d.cd);commit()}
+ else if(d.kd){snap();S.checks=S.checks.filter(x=>x.id!==d.kd);commit()}
+ else if(d.hd){snap();S.help=S.help.filter(x=>x.id!==d.hd);commit()}
+ else if(d.rd){snap();S.risks=S.risks.filter(x=>x.id!==d.rd);commit()}
+});
+$('dDate').value=fd(TODAY);$('kDate').value=fd(TODAY);
+$('dAdd').onclick=()=>{if(!$('dDid').value.trim()){$('dDid').focus();return}snap();S.diary.push({id:uid(),d:$('dDate').value||fd(TODAY),h:+$('dHrs').value||0,did:$('dDid').value.trim(),prob:$('dProb').value.trim(),dec:$('dDec').value.trim(),ph:$('dPhoto').checked});['dDid','dProb','dDec'].forEach(i=>$(i).value='');$('dPhoto').checked=false;commit()};
+$('cpDiary').onclick=e=>copy([...S.diary].sort((a,b)=>a.d<b.d?-1:1).map(x=>`${x.d} (${x.h} h)\nDid: ${x.did}${x.prob?'\nProblem: '+x.prob:''}${x.dec?'\nDecision: '+x.dec:''}`).join('\n\n'),e.target);
+$('cAdd').onclick=()=>{snap();S.costs.push({id:uid(),it:'',q:1,u:'each',p:0,a:''});commit()};
+$('cpCost').onclick=e=>copy([['Item','Qty','Unit','Est. $/unit','Est. total','Actual total']].concat(S.costs.map(c=>[c.it,c.q,c.u,(+c.p).toFixed(2),(c.q*c.p).toFixed(2),c.a===''?'':(+c.a).toFixed(2)])).map(r=>r.join('\t')).join('\n'),e.target);
+$('kAdd').onclick=()=>{snap();S.checks.push({id:uid(),d:$('kDate').value||fd(TODAY),st:$('kStage').value,sh:$('kShow').value.trim(),cm:$('kCom').value.trim(),t:$('kTch').value.trim()});['kShow','kCom','kTch'].forEach(i=>$(i).value='');commit()};
+$('hAdd').onclick=()=>{snap();S.help.push({id:uid(),d:fd(TODAY),w:'',x:''});commit()};
+$('rAdd').onclick=()=>{snap();S.risks.push({id:uid(),m:'',hz:'',c:'',ok:false});commit()};
+$('sSave').onclick=()=>{snap();S.name=$('sName').value.trim();S.proj=$('sProj').value.trim();if($('sStart').value)S.start=$('sStart').value;if($('sDue').value)S.due=$('sDue').value;S.syl=$('sSyl').value;commit();$('sMsg').textContent='Saved.'};
+let arm=0;$('sRebuild').onclick=()=>{if(!arm){arm=1;$('sRebuild').textContent='Click again: this replaces every task';setTimeout(()=>{arm=0;$('sRebuild').textContent='Rebuild time plan from these dates'},4000);return}arm=0;snap();S.start=$('sStart').value||S.start;S.due=$('sDue').value||S.due;S.tasks=build(S.start,S.due);commit();$('sRebuild').textContent='Rebuild time plan from these dates';$('sMsg').textContent='Time plan rebuilt. Undo on the Time plan page restores the old one.'};
+$('bCopy').onclick=e=>{let s='';try{s=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(x){}copy(s,e.target)};
+$('bLoad').onclick=()=>{try{const v=$('bIn').value.trim();const o=JSON.parse(v.startsWith('{')?v:decodeURIComponent(escape(atob(v))));if(!o.tasks)throw 0;snap();S=Object.assign({pages:{},done:{},diary:[],costs:[],checks:[],help:[],risks:[]},o);commit();$('bMsg').textContent='Plan restored.'}catch(x){$('bMsg').textContent='That code could not be read. Check you copied all of it.'}};
+let arm2=0;$('bClear').onclick=()=>{if(!arm2){arm2=1;$('bClear').textContent='Click again to clear everything';setTimeout(()=>{arm2=0;$('bClear').textContent='Start blank'},4000);return}arm2=0;snap();const st=fd(TODAY),du=addD(st,280);S={sample:false,name:'',proj:'',start:st,due:du,syl:'2013',tasks:build(st,du),pages:{},done:{},diary:[],costs:[],checks:[],help:[],risks:SAMPLE().risks};save();render();$('bClear').textContent='Start blank';$('bMsg').textContent='Cleared. Enter your details above, then rebuild the time plan.'};
+
+function planRows(){return [['Task','Phase','Planned start','Planned finish','Planned days','Actual start','Actual finish','Actual days','Difference (days)','Progress','Evaluation']].concat(S.tasks.map(t=>{const pdays=days(t.s,t.e),adays=t.act?days(t.as,t.act):'';return [t.name,PHN[t.ph],t.s,t.e,t.ph==='Milestone'?'':pdays,t.as||'',t.act||'',adays,adays!==''&&t.ph!=='Milestone'?(adays-pdays>0?'+':'')+(adays-pdays):'',t.pct+'%',t.note||'']}))}
+const csvCell=c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c};
+const fname=ext=>('Time plan '+(S.name||'')+' '+(S.proj||'')).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()+'.'+ext;
+
+function chartCanvas(){
+ const C={ink:'#121a2c',mut:'#55627a',line:'#cfdcea',grid:'#e7eef6',Planning:'#1b2f5c',Production:'#7a1f2b',Folio:'#2b8fd0',Milestone:'#8ed1f5',warn:'#8c1c2c',yel:'#8ed1f5'};
+ const W=1600,NW=430,DW=100,X0=NW+DW*2+10,X1=W-30,RH=30,PHH=30;
+ const order=['Planning','Production','Folio','Milestone'];
+ const rows=[];order.forEach(ph=>{const ts=S.tasks.filter(t=>t.ph===ph);if(ts.length){rows.push({ph});ts.forEach(t=>rows.push({t}))}});
+ const top=150,H=top+40+rows.reduce((a,r)=>a+(r.ph?PHH:RH),0)+70;
+ const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.scale(2,2);
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ const all=S.tasks.flatMap(t=>[t.s,t.e,t.as,t.act]).filter(Boolean).concat([S.start,S.due]).sort();
+ const r0=pd(all[0]),r1=pd(addD(all[all.length-1],4)),span=(r1-r0)/DAY;
+ const x=s=>X0+((pd(s)-r0)/DAY)/span*(X1-X0);
+ const F=(w,s)=>`${w} ${s}px Barlow, Arial, sans-serif`;
+ const fit=(t,mw)=>{if(g.measureText(t).width<=mw)return t;while(t.length>1&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
+ g.fillStyle=C.ink;g.font=F(700,34);g.fillText('Time plan: '+(S.proj||'Major project'),30,52);
+ g.font=F(400,18);g.fillStyle=C.mut;g.fillText([S.name,'Industrial Technology Timber','Hand-in '+pd(S.due).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}),'Updated '+TODAY.toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join('   ·   '),30,84);
+ // legend
+ let lx=30;const ly=112;g.font=F(500,16);
+ const leg=(draw,label)=>{draw(lx,ly);g.fillStyle=C.ink;g.fillText(label,lx+44,ly+13);lx+=44+g.measureText(label).width+28};
+ leg((a,b)=>{g.fillStyle='#dde3ee';g.fillRect(a,b+1,34,12);g.strokeStyle=C.Planning;g.lineWidth=1.5;g.strokeRect(a,b+1,34,12)},'Planned');
+ leg((a,b)=>{g.fillStyle=C.Planning;g.fillRect(a,b+1,34,12)},'Actual');
+ leg((a,b)=>{g.save();g.beginPath();g.rect(a,b+1,34,12);g.clip();g.fillStyle='#a4b0c8';g.fillRect(a,b+1,34,12);g.strokeStyle=C.Planning;g.lineWidth=4;for(let k=-12;k<46;k+=9){g.beginPath();g.moveTo(a+k,b+14);g.lineTo(a+k+12,b);g.stroke()}g.restore()},'In progress');
+ leg((a,b)=>{g.save();g.translate(a+17,b+7);g.rotate(Math.PI/4);g.fillStyle=C.yel;g.fillRect(-7,-7,14,14);g.strokeStyle=C.Planning;g.lineWidth=1.5;g.strokeRect(-7,-7,14,14);g.restore()},'Checkpoint');
+ leg((a,b)=>{g.strokeStyle=C.warn;g.lineWidth=3;g.beginPath();g.moveTo(a+17,b-3);g.lineTo(a+17,b+17);g.stroke()},'Today');
+ // header row
+ let y=top;g.font=F(600,15);g.fillStyle=C.mut;g.fillText('Task',30,y+22);g.textAlign='right';g.fillText('Plan days',NW+DW-8,y+22);g.fillText('Actual days',NW+DW*2-4,y+22);g.textAlign='left';
+ const m=new Date(r0.getFullYear(),r0.getMonth(),1);if(m<r0)m.setMonth(m.getMonth()+1);
+ const bodyTop=y+34,bodyBot=H-60;
+ while(m<r1){const mx=x(fd(m));g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();g.moveTo(mx,bodyTop);g.lineTo(mx,bodyBot);g.stroke();g.fillStyle=C.mut;g.fillText(m.toLocaleDateString('en-AU',{month:'short'})+(m.getMonth()===0||mx<X0+40?' '+String(m.getFullYear()).slice(2):''),mx+4,y+22);m.setMonth(m.getMonth()+1)}
+ g.strokeStyle=C.line;g.beginPath();g.moveTo(20,bodyTop);g.lineTo(W-20,bodyTop);g.stroke();
+ y=bodyTop;
+ for(const r of rows){
+  if(r.ph){g.fillStyle=r.ph==='Milestone'?C.ink:C[r.ph];g.font=F(700,18);g.fillText(PHN[r.ph],30,y+22);y+=PHH;continue}
+  const t=r.t,c=C[t.ph],cy=y+RH/2;
+  g.font=F(400,15);g.fillStyle=C.ink;g.fillText(fit((t.act?'✓ ':'')+t.name,NW-50),40,cy+5);
+  g.textAlign='right';
+  if(t.ph!=='Milestone'){g.fillText(String(days(t.s,t.e)),NW+DW-8,cy+5);const ad=t.as?days(t.as,actEnd(t)):'';g.fillStyle=t.act&&ad>days(t.s,t.e)?C.warn:C.ink;g.fillText(ad===''?'–':ad+(t.act?'':'*'),NW+DW*2-4,cy+5)}
+  g.textAlign='left';
+  if(t.ph==='Milestone'){g.save();g.translate(x(t.s)+3,cy);g.rotate(Math.PI/4);g.fillStyle=C.yel;g.fillRect(-7,-7,14,14);g.strokeStyle=C.Planning;g.lineWidth=1.5;g.strokeRect(-7,-7,14,14);g.restore();
+   g.font=F(500,13);g.fillStyle=C.mut;const lbl=nice(t.s);const tx=x(t.s)+16;g.fillText(lbl,tx+g.measureText(lbl).width>X1?x(t.s)-16-g.measureText(lbl).width:tx,cy+5)}
+  else{
+   const px=x(t.s),pw=Math.max(3,(dd(t.s,t.e)+1)/span*(X1-X0));
+   g.globalAlpha=.16;g.fillStyle=c;g.fillRect(px,y+4,pw,10);g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=1.5;g.strokeRect(px,y+4,pw,10);
+   if(isLate(t)){g.setLineDash([4,3]);g.strokeStyle=C.warn;g.strokeRect(px-3,y+1,pw+6,16);g.setLineDash([])}
+   const ae=actEnd(t);
+   if(t.as&&ae){const ax=x(t.as),aw=Math.max(3,(dd(t.as,ae)+1)/span*(X1-X0));
+    if(t.act){g.fillStyle=c;g.fillRect(ax,y+16,aw,10)}
+    else{g.save();g.beginPath();g.rect(ax,y+16,aw,10);g.clip();g.globalAlpha=.4;g.fillStyle=c;g.fillRect(ax,y+16,aw,10);g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=3.5;for(let k=-12;k<aw+12;k+=8){g.beginPath();g.moveTo(ax+k,y+26);g.lineTo(ax+k+10,y+16);g.stroke()}g.restore()}}
+  }
+  g.strokeStyle=C.grid;g.lineWidth=1;g.beginPath();g.moveTo(20,y+RH);g.lineTo(W-20,y+RH);g.stroke();
+  y+=RH;
+ }
+ const tx=x(fd(TODAY));if(tx>=X0&&tx<=X1){g.strokeStyle=C.warn;g.lineWidth=2.5;g.beginPath();g.moveTo(tx,bodyTop);g.lineTo(tx,bodyBot);g.stroke();g.fillStyle=C.warn;g.font=F(700,14);g.fillText('Today',Math.min(tx+5,X1-44),bodyBot+18)}
+ g.font=F(400,14);g.fillStyle=C.mut;
+ const work=S.tasks.filter(t=>t.ph!=='Milestone'&&t.act&&t.as),pl=work.reduce((a,t)=>a+days(t.s,t.e),0),ac=work.reduce((a,t)=>a+days(t.as,t.act),0);
+ g.fillText(`* still in progress, days so far.   ${work.length} task${work.length===1?'':'s'} finished: planned ${pl} days, actual ${ac} days (${ac-pl>=0?'+':''}${ac-pl}).   Days are calendar days.`,30,H-28);
+ return cv;
+}
+
+let DL=null;
+try{window.claude?.use?.('downloads')?.then(d=>{DL=d},()=>{})}catch(e){}
+const msg=t=>{$('dlMsg').textContent=t;setTimeout(()=>{if($('dlMsg').textContent===t)$('dlMsg').textContent=''},5000)};
+const preview=url=>{const o=document.createElement('div');o.className='ov';o.innerHTML='<img alt="Time plan chart"><p>Right-click or long-press the image and choose Save image.</p><button>Close</button>';o.querySelector('img').src=url;o.querySelector('button').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)};
+async function saveFile(filename,data){
+ if(!DL)return false;
+ try{await DL.save({filename,data});msg('Saved '+filename);return true}
+ catch(e){const c=e&&e.code;if(c==='declined'){msg('Download cancelled.');return true}if(c==='rate_limited'){msg('A save is already open. Try again in a moment.');return true}if(c==='host_unavailable'){msg('This app cannot save files. Open the planner in a browser or on a computer.');return true}return false}
+}
+$('dlPng').onclick=()=>{const cv=chartCanvas();cv.toBlob(async b=>{if(!b){msg('Could not draw the chart.');return}if(!(await saveFile(fname('png'),b)))preview(URL.createObjectURL(b))},'image/png')};
+$('dlCsv').onclick=async e=>{if(!DL){copy(planRows().map(r=>r.join('\t')).join('\n'),e.target);msg('Downloads are not available here, so the table was copied instead. Paste it into Excel or Word.');return}const csv='﻿'+planRows().map(r=>r.map(csvCell).join(',')).join('\r\n');if(!(await saveFile(fname('csv'),csv))){copy(planRows().map(r=>r.join('\t')).join('\n'),e.target);msg('Downloads are not available here, so the table was copied instead. Paste it into Excel or Word.')}};
+$('lockBtn').onclick=()=>{snap();S.locked=!S.locked;if(S.locked)S.tasks.forEach(t=>delete t.added);commit()};
+
+render();route();
+}
+</script>
+</body>
+</html>
